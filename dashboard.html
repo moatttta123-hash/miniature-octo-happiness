@@ -6,12 +6,107 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090a0c;--panel:#111419;--line:#292b30;--gold:#d3b47a;--muted:#96999f;--white:#f4f1eb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:"IBM Plex Sans Arabic",sans-serif}.shell{max-width:1180px;margin:auto;padding:28px 24px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px}.brand{font:700 22px "DM Sans";letter-spacing:3px}.brand span{color:var(--gold)}a{color:var(--gold);text-decoration:none}.tag{font-size:12px;color:var(--gold);border:1px solid #665638;padding:7px 12px;border-radius:30px}.intro{margin:38px 0 28px}.eyebrow{color:var(--gold);font-size:12px}.intro h1{font-size:clamp(28px,4vw,42px);margin:8px 0}.intro p,.muted{color:var(--muted);line-height:1.9}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.card small{color:var(--muted)}.num{font:600 32px "DM Sans";margin-top:12px;color:var(--gold)}.section{margin-top:28px}.section h2{font-size:20px}.notice{border:1px solid #665638;background:#17140f;padding:16px 18px;border-radius:10px;color:#e3d3b3;line-height:1.8}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.list{padding:0;margin:0;list-style:none}.list li{padding:14px 0;border-bottom:1px solid var(--line);color:#c9c9c6}.list li:last-child{border:0}.pill{display:inline-block;color:#cbb98f;background:#292319;padding:3px 9px;border-radius:20px;font-size:11px;margin-inline-start:8px}.action{display:inline-block;border:1px solid #6e5c3d;padding:10px 14px;border-radius:7px;margin-top:10px}.foot{color:#73767d;font-size:12px;margin-top:35px}@media(max-width:700px){.stats,.grid{grid-template-columns:1fr}.shell{padding:20px 16px}}
+:root{--bg:#090a0c;--panel:#111419;--line:#292b30;--gold:#d3b47a;--muted:#96999f;--white:#f4f1eb;--red:#e58b82;--green:#8dc6a2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:"IBM Plex Sans Arabic",sans-serif}.shell{max-width:1180px;margin:auto;padding:28px 24px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px;gap:14px}.brand{font:700 22px "DM Sans";letter-spacing:3px;color:var(--white);text-decoration:none}.brand span{color:var(--gold)}.tag{font-size:12px;color:var(--gold);border:1px solid #665638;padding:7px 12px;border-radius:30px}.intro{margin:38px 0 28px}.eyebrow{color:var(--gold);font-size:12px}.intro h1{font-size:clamp(28px,4vw,42px);margin:8px 0}.intro p,.muted{color:var(--muted);line-height:1.9}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}.card small{color:var(--muted)}.num{font:600 32px "DM Sans";margin-top:12px;color:var(--gold)}.section{margin-top:28px}.section h2{font-size:20px}.notice{border:1px solid #665638;background:#17140f;padding:16px 18px;border-radius:10px;color:#e3d3b3;line-height:1.8}.grid{display:grid;grid-template-columns:1fr;gap:16px}.table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:680px;text-align:right}th,td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-weight:600;font-size:13px}td{color:#d6d5d0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}td.message{min-width:260px;max-width:460px}.muted-cell{color:var(--muted)}.btn{background:transparent;color:var(--gold);border:1px solid #6e5c3d;padding:10px 14px;border-radius:7px;font:inherit;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.top-actions{display:flex;gap:10px;align-items:center}.login{max-width:480px;margin:45px auto}.field{display:block;margin:16px 0}.field span{display:block;color:#d7d2c8;margin-bottom:7px}.field input{width:100%;padding:13px 14px;background:#090c10;border:1px solid var(--line);border-radius:7px;color:var(--white);font:inherit;direction:ltr;text-align:left}.error{color:var(--red);line-height:1.8}.success{color:var(--green);line-height:1.8}.hidden{display:none!important}.foot{color:#73767d;font-size:12px;margin-top:35px}@media(max-width:700px){.stats{grid-template-columns:1fr}.shell{padding:20px 16px}.top{align-items:flex-start;flex-wrap:wrap}.top-actions{width:100%;justify-content:flex-end}}
 </style></head>
 <body><main class="shell">
-<header class="top"><a class="brand" href="./">AUTO<span>MIQ</span></a><span class="tag">لوحة تحكم أولية</span></header>
-<section class="intro"><div class="eyebrow">مركز إدارة الوكالة</div><h1>مرحباً بك في AUTOMIQ</h1><p>نظرة أولية على عمليات الوكالة وطلبات العملاء.</p></section>
-<section class="stats"><article class="card"><small>إجمالي العملاء المسجلين هنا</small><div class="num">0</div></article><article class="card"><small>طلبات قيد المتابعة</small><div class="num">0</div></article><article class="card"><small>ردود بانتظار موافقتك</small><div class="num">0</div></article></section>
-<section class="section notice"><strong>مهم — حالة الاتصال</strong><br>هذه نسخة واجهة أولية فقط. لم يتم ربط لوحة التحكم ببريد Gmail أو Formspree، لذلك لا تعرض طلبات حقيقية ولا تحفظ بيانات العملاء. لا تدخل معلومات حساسة هنا.</section>
-<section class="section grid"><article class="card"><h2>مسار استقبال العملاء</h2><ul class="list"><li>01 — نموذج الموقع يستقبل الطلبات عبر Formspree.</li><li>02 — إشعار الطلب يصل إلى صندوق البريد المفعّل في Formspree.</li><li>03 — مراجعة الطلب وتصنيف احتياجه.</li><li>04 — إعداد مسودة رد ومراجعتها قبل الإرسال.</li></ul></article><aside class="card"><h2>الخطوة التالية</h2><p class="muted">لإظهار الطلبات الحقيقية هنا، نحتاج طبقة خلفية آمنة أو تكاملاً موثوقاً يقرأ إشعارات Formspree بصلاحيات محدودة، دون كشف بيانات حسابك.</p><a class="action" href="https://formspree.io/forms/mzegykpj/integration" target="_blank" rel="noopener">إعدادات نموذج Formspree ↗</a><p class="muted">لا تشارك مفاتيح API أو كلمات المرور في المحادثة.</p></aside></section>
-<div class="foot">© AUTOMIQ — لوحة داخلية تجريبية</div></main></body></html>
+<header class="top"><a class="brand" href="./">AUTO<span>MIQ</span></a><div class="top-actions"><span class="tag">لوحة الإدارة</span><button class="btn hidden" id="logout" type="button">تسجيل الخروج</button></div></header>
+<section class="intro"><div class="eyebrow">مركز إدارة الوكالة</div><h1>لوحة تحكم AUTOMIQ</h1><p>متابعة طلبات العملاء المحفوظة في قاعدة البيانات.</p></section>
+<section class="card login" id="login-panel"><h2>دخول المدير</h2><p class="muted">سجّل الدخول بحساب Supabase الذي أضفته إلى قائمة المديرين.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="btn" id="login-button" type="submit">تسجيل الدخول</button><p id="login-message" aria-live="polite"></p></form></section>
+<section id="dashboard" class="hidden">
+<div class="stats"><article class="card"><small>إجمالي الطلبات</small><div class="num" id="total">—</div></article><article class="card"><small>طلبات اليوم</small><div class="num" id="today">—</div></article><article class="card"><small>آخر تحديث</small><div class="num" id="updated" style="font-size:18px">—</div></article></div>
+<section class="section card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>طلبات العملاء</h2><button class="btn" id="refresh" type="button">تحديث القائمة</button></div><p class="muted" id="status" aria-live="polite">جارٍ تحميل الطلبات...</p><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الرسالة</th></tr></thead><tbody id="leads-body"></tbody></table></div></section>
+</section>
+<div class="foot">© AUTOMIQ — لوحة داخلية. الوصول مخصص لحساب المدير المصرّح به.</div></main>
+<script>
+(() => {
+  const SUPABASE_URL = "https://nzunaazighpxrbarbttb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_UaaiIDHimMCt7iyI_QDlJA_8KfacBhW";
+  const $ = (id) => document.getElementById(id);
+  const loginPanel = $("login-panel"), dashboard = $("dashboard"), loginMessage = $("login-message");
+  let session = null;
+
+  function showSignedIn() {
+    loginPanel.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    $("logout").classList.remove("hidden");
+  }
+  function showSignedOut() {
+    session = null;
+    sessionStorage.removeItem("automiq_admin_session");
+    loginPanel.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    $("logout").classList.add("hidden");
+  }
+  async function authRequest(path, body) {
+    const response = await fetch(SUPABASE_URL + path, {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "apikey":SUPABASE_KEY},
+      body: JSON.stringify(body)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.msg || data.message || data.error_description || "تعذر تسجيل الدخول.");
+    return data;
+  }
+  async function loadLeads() {
+    $("status").textContent = "جارٍ تحميل الطلبات...";
+    $("leads-body").replaceChildren();
+    try {
+      const response = await fetch(SUPABASE_URL + "/rest/v1/leads?select=id,created_at,name,email,message&order=created_at.desc&limit=500", {
+        headers: {"apikey":SUPABASE_KEY, "Authorization":"Bearer " + session.access_token}
+      });
+      if (response.status === 401) throw new Error("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");
+      if (response.status === 403) throw new Error("ليس لهذا الحساب صلاحية عرض الطلبات. تحقق من وجوده في جدول admin_users وسياسات RLS.");
+      if (!response.ok) throw new Error("تعذر جلب الطلبات (" + response.status + ").");
+      const rows = await response.json();
+      const today = new Date().toLocaleDateString("en-CA");
+      $("total").textContent = rows.length;
+      $("today").textContent = rows.filter(row => row.created_at && new Date(row.created_at).toLocaleDateString("en-CA") === today).length;
+      $("updated").textContent = new Date().toLocaleTimeString("ar-SA", {hour:"2-digit",minute:"2-digit"});
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        const date = document.createElement("td");
+        date.textContent = row.created_at ? new Date(row.created_at).toLocaleString("ar-SA") : "—";
+        const name = document.createElement("td"); name.textContent = row.name || "—";
+        const email = document.createElement("td"); email.textContent = row.email || "—";
+        const message = document.createElement("td"); message.className = "message"; message.textContent = row.message || "—";
+        tr.append(date,name,email,message); $("leads-body").append(tr);
+      }
+      $("status").textContent = rows.length ? "تم تحميل " + rows.length + " طلب بنجاح." : "لا توجد طلبات حتى الآن.";
+      $("status").className = "success";
+    } catch (error) {
+      $("status").textContent = error.message;
+      $("status").className = "error";
+      if (/انتهت جلسة الدخول/.test(error.message)) showSignedOut();
+    }
+  }
+  $("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("login-button");
+    button.disabled = true; loginMessage.textContent = "جارٍ التحقق...";
+    loginMessage.className = "muted";
+    try {
+      session = await authRequest("/auth/v1/token?grant_type=password", {email:$("email").value.trim(), password:$("password").value});
+      sessionStorage.setItem("automiq_admin_session", JSON.stringify(session));
+      showSignedIn(); await loadLeads();
+    } catch (error) {
+      loginMessage.textContent = "تعذر الدخول: " + error.message;
+      loginMessage.className = "error";
+    } finally { button.disabled = false; }
+  });
+  $("refresh").addEventListener("click", loadLeads);
+  $("logout").addEventListener("click", showSignedOut);
+  try {
+    const saved = sessionStorage.getItem("automiq_admin_session");
+    if (saved) {
+      session = JSON.parse(saved);
+      if (session.access_token && session.expires_at && session.expires_at * 1000 > Date.now()) {
+        showSignedIn(); loadLeads();
+      } else if (session.refresh_token) {
+        authRequest("/auth/v1/token?grant_type=refresh_token", {refresh_token:session.refresh_token})
+          .then(next => {session=next;sessionStorage.setItem("automiq_admin_session",JSON.stringify(session));showSignedIn();loadLeads();})
+          .catch(showSignedOut);
+      } else showSignedOut();
+    }
+  } catch (_) { showSignedOut(); }
+})();
+</script></body></html>
