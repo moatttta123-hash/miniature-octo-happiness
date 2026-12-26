@@ -13,8 +13,8 @@
 <section class="intro"><div class="eyebrow">مركز إدارة الوكالة</div><h1>لوحة تحكم AUTOMIQ</h1><p>متابعة طلبات العملاء المحفوظة في قاعدة البيانات.</p></section>
 <section class="card login" id="login-panel"><h2>دخول المدير</h2><p class="muted">سجّل الدخول بحساب Supabase الذي أضفته إلى قائمة المديرين.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="btn" id="login-button" type="submit">تسجيل الدخول</button><p id="login-message" aria-live="polite"></p></form></section>
 <section id="dashboard" class="hidden">
-<div class="stats"><article class="card"><small>إجمالي الطلبات</small><div class="num" id="total">—</div></article><article class="card"><small>طلبات اليوم</small><div class="num" id="today">—</div></article><article class="card"><small>آخر تحديث</small><div class="num" id="updated" style="font-size:18px">—</div></article></div>
-<section class="section card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>طلبات العملاء</h2><button class="btn" id="refresh" type="button">تحديث القائمة</button></div><p class="muted" id="status" aria-live="polite">جارٍ تحميل الطلبات...</p><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الرسالة</th></tr></thead><tbody id="leads-body"></tbody></table></div></section>
+<div class="stats"><article class="card"><small>إجمالي الطلبات</small><div class="num" id="total">—</div></article><article class="card"><small>طلبات اليوم</small><div class="num" id="today">—</div></article><article class="card"><small>طلبات تحتاج متابعة عاجلة</small><div class="num" id="urgent">—</div></article></div>
+<section class="section card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>طلبات العملاء</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="priority-filter" class="btn" aria-label="تصفية حسب الأولوية"><option value="all">كل الطلبات</option><option value="urgent">عاجلة</option><option value="normal">عادية</option></select><button class="btn" id="refresh" type="button">تحديث القائمة</button></div></div><p class="muted" id="status" aria-live="polite">جارٍ تحميل الطلبات...</p><p class="muted">الأولوية تقدير آلي أولي من نص الرسالة، ويجب مراجعتها بشرياً قبل اتخاذ أي إجراء.</p><div class="table-wrap"><table><thead><tr><th>الأولوية المقترحة</th><th>التاريخ</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الرسالة</th></tr></thead><tbody id="leads-body"></tbody></table></div></section>
 </section>
 <div class="foot">© AUTOMIQ — لوحة داخلية. الوصول مخصص لحساب المدير المصرّح به.</div></main>
 <script>
@@ -47,7 +47,7 @@
     if (!response.ok) throw new Error(data.msg || data.message || data.error_description || "تعذر تسجيل الدخول.");
     return data;
   }
-  async function loadLeads() {
+  let cachedLeads = [];\n  function classifyLead(row) {\n    const text = String(row.message || "").toLowerCase();\n    const urgentWords = ["عاجل","بأسرع وقت","فورا","فوراً","اليوم","هذا الأسبوع","هذا الاسبوع","خلال يوم","مستعجل","urgent","asap","today","this week","立即"];\n    const buyingWords = ["السعر","التكلفة","عرض سعر","ميزانية","نريد التعاقد","تعاقد","شراء","نبدأ","ابدأ","quote","pricing","budget","hire","contract","start"];\n    if (urgentWords.some(word => text.includes(word))) return "urgent";\n    if (buyingWords.some(word => text.includes(word))) return "normal";\n    return "normal";\n  }\n  function renderLeads() {\n    const filter = $("priority-filter").value;\n    const rows = cachedLeads.filter(row => filter === "all" || classifyLead(row) === filter);\n    $("leads-body").replaceChildren();\n    for (const row of rows) {\n      const tr = document.createElement("tr");\n      const priority = document.createElement("td");\n      const urgent = classifyLead(row) === "urgent";\n      priority.textContent = urgent ? "عاجلة — راجعها" : "عادية";\n      priority.style.color = urgent ? "var(--red)" : "var(--green)";\n      const date = document.createElement("td"); date.textContent = row.created_at ? new Date(row.created_at).toLocaleString("ar-SA") : "—";\n      const name = document.createElement("td"); name.textContent = row.name || "—";\n      const email = document.createElement("td"); email.textContent = row.email || "—";\n      const message = document.createElement("td"); message.className = "message"; message.textContent = row.message || "—";\n      tr.append(priority,date,name,email,message); $("leads-body").append(tr);\n    }\n    $("status").textContent = rows.length ? "المعروض " + rows.length + " من أصل " + cachedLeads.length + " طلب." : "لا توجد طلبات تطابق هذا التصنيف.";\n    $("status").className = "success";\n  }\n  async function loadLeads() {
     $("status").textContent = "جارٍ تحميل الطلبات...";
     $("leads-body").replaceChildren();
     try {
@@ -93,7 +93,7 @@
       loginMessage.className = "error";
     } finally { button.disabled = false; }
   });
-  $("refresh").addEventListener("click", loadLeads);
+  $("refresh").addEventListener("click", loadLeads);\n  $("priority-filter").addEventListener("change", renderLeads);
   $("logout").addEventListener("click", showSignedOut);
   try {
     const saved = sessionStorage.getItem("automiq_admin_session");
