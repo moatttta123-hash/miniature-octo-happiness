@@ -31,11 +31,4 @@
   }));
 
   document.getElementById("year").textContent = new Date().getFullYear();
-  document.getElementById("contact-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const note = document.getElementById("form-note");
-    note.textContent = language === "ar"
-      ? "شكراً لاهتمامك! هذا نموذج واجهة تجريبي ولم يتم إرسال بياناتك."
-      : "Thanks for your interest! This is a demo form; your details were not sent.";
-  });
 })();
