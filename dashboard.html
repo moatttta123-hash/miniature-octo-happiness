@@ -14,7 +14,8 @@
 <section class="card login" id="login-panel"><h2>دخول المدير</h2><p class="muted">سجّل الدخول بحساب Supabase الذي أضفته إلى قائمة المديرين.</p><form id="login-form"><label class="field"><span>البريد الإلكتروني</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" required></label><button class="btn" id="login-button" type="submit">تسجيل الدخول</button><p id="login-message" aria-live="polite"></p></form></section>
 <section id="dashboard" class="hidden">
 <div class="stats"><article class="card"><small>إجمالي الطلبات</small><div class="num" id="total">—</div></article><article class="card"><small>طلبات اليوم</small><div class="num" id="today">—</div></article><article class="card"><small>طلبات تحتاج متابعة عاجلة</small><div class="num" id="urgent">—</div></article></div>
-<section class="section card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>طلبات العملاء</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="priority-filter" class="btn" aria-label="تصفية حسب الأولوية"><option value="all">كل الطلبات</option><option value="urgent">عاجلة</option><option value="normal">عادية</option></select><button class="btn" id="refresh" type="button">تحديث القائمة</button></div></div><p class="muted" id="status" aria-live="polite">جارٍ تحميل الطلبات...</p><p class="muted">الأولوية تقدير آلي أولي من نص الرسالة، ويجب مراجعتها بشرياً قبل اتخاذ أي إجراء.</p><div class="table-wrap"><table><thead><tr><th>الأولوية المقترحة</th><th>التاريخ</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الرسالة</th></tr></thead><tbody id="leads-body"></tbody></table></div></section>
+<section class="section card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>طلبات العملاء</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="priority-filter" class="btn" aria-label="تصفية حسب الأولوية"><option value="all">كل الطلبات</option><option value="urgent">عاجلة</option><option value="normal">عادية</option></select><button class="btn" id="refresh" type="button">تحديث القائمة</button></div></div><p class="muted" id="status" aria-live="polite">جارٍ تحميل الطلبات...</p><p class="muted">الأولوية تقدير آلي أولي من نص الرسالة، ويجب مراجعتها بشرياً قبل اتخاذ أي إجراء.</p><div class="table-wrap"><table><thead><tr><th>الأولوية المقترحة</th><th>التاريخ</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الرسالة</th><th>مساعد الرد</th></tr></thead><tbody id="leads-body"></tbody></table></div></section>
+<section class="section card" id="reply-panel"><h2>مساعد الردود المقترحة</h2><p class="muted">اختر طلباً لإنشاء مسودة أولية قابلة للتعديل. لا يتم إرسال أي رسالة تلقائياً.</p><p id="reply-empty" class="muted">اختر «اقتراح رد» بجانب أحد الطلبات.</p><div id="reply-editor" class="hidden"><p id="reply-context" class="muted"></p><label class="field"><span>مسودة الرد — راجعها وعدّلها قبل استخدامها</span><textarea id="reply-text" rows="8" style="width:100%;padding:13px;background:#090c10;border:1px solid var(--line);border-radius:7px;color:var(--white);font:inherit;line-height:1.9"></textarea></label><button class="btn" id="copy-reply" type="button">نسخ المسودة</button><span id="copy-status" class="muted" aria-live="polite"></span></div></section>
 </section>
 <div class="foot">© AUTOMIQ — لوحة داخلية. الوصول مخصص لحساب المدير المصرّح به.</div></main>
 <script>
@@ -47,7 +48,56 @@
     if (!response.ok) throw new Error(data.msg || data.message || data.error_description || "تعذر تسجيل الدخول.");
     return data;
   }
-  let cachedLeads = [];\n  function classifyLead(row) {\n    const text = String(row.message || "").toLowerCase();\n    const urgentWords = ["عاجل","بأسرع وقت","فورا","فوراً","اليوم","هذا الأسبوع","هذا الاسبوع","خلال يوم","مستعجل","urgent","asap","today","this week","立即"];\n    const buyingWords = ["السعر","التكلفة","عرض سعر","ميزانية","نريد التعاقد","تعاقد","شراء","نبدأ","ابدأ","quote","pricing","budget","hire","contract","start"];\n    if (urgentWords.some(word => text.includes(word))) return "urgent";\n    if (buyingWords.some(word => text.includes(word))) return "normal";\n    return "normal";\n  }\n  function renderLeads() {\n    const filter = $("priority-filter").value;\n    const rows = cachedLeads.filter(row => filter === "all" || classifyLead(row) === filter);\n    $("leads-body").replaceChildren();\n    for (const row of rows) {\n      const tr = document.createElement("tr");\n      const priority = document.createElement("td");\n      const urgent = classifyLead(row) === "urgent";\n      priority.textContent = urgent ? "عاجلة — راجعها" : "عادية";\n      priority.style.color = urgent ? "var(--red)" : "var(--green)";\n      const date = document.createElement("td"); date.textContent = row.created_at ? new Date(row.created_at).toLocaleString("ar-SA") : "—";\n      const name = document.createElement("td"); name.textContent = row.name || "—";\n      const email = document.createElement("td"); email.textContent = row.email || "—";\n      const message = document.createElement("td"); message.className = "message"; message.textContent = row.message || "—";\n      tr.append(priority,date,name,email,message); $("leads-body").append(tr);\n    }\n    $("status").textContent = rows.length ? "المعروض " + rows.length + " من أصل " + cachedLeads.length + " طلب." : "لا توجد طلبات تطابق هذا التصنيف.";\n    $("status").className = "success";\n  }\n  async function loadLeads() {
+  let cachedLeads = [];
+  function classifyLead(row) {\n    const text = String(row.message || "").toLowerCase();\n    const urgentWords = ["عاجل","بأسرع وقت","فورا","فوراً","اليوم","هذا الأسبوع","هذا الاسبوع","خلال يوم","مستعجل","urgent","asap","today","this week","立即"];\n    const buyingWords = ["السعر","التكلفة","عرض سعر","ميزانية","نريد التعاقد","تعاقد","شراء","نبدأ","ابدأ","quote","pricing","budget","hire","contract","start"];\n    if (urgentWords.some(word => text.includes(word))) return "urgent";\n    if (buyingWords.some(word => text.includes(word))) return "normal";\n    return "normal";\n  }\n  function makeReply(row) {
+    const name = String(row.name || "عميلنا الكريم").trim();
+    const message = String(row.message || "").trim();
+    const lower = message.toLowerCase();
+    let opening = "شكراً لتواصلك مع AUTOMIQ واهتمامك بخدماتنا.";
+    let body = "يسعدنا فهم احتياجك بشكل أفضل ودراسة الطريقة المناسبة لمساعدتك.";
+    if (["السعر","التكلفة","عرض سعر","pricing","quote","budget"].some(w => lower.includes(w))) {
+      body = "يمكننا إعداد عرض مناسب بعد معرفة نطاق العمل والنتائج التي ترغب في تحقيقها. سنراجع التفاصيل ونعود إليك بالخطوات والتكلفة المقترحة.";
+    } else if (["chatbot","شات بوت","دعم العملاء","خدمة العملاء","customer support"].some(w => lower.includes(w))) {
+      body = "يمكن لفريقنا دراسة احتياجات خدمة العملاء لديك واقتراح مساعد ذكي يتناسب مع قنوات التواصل وسير العمل الحالي.";
+    } else if (["أتمتة","automation","workflow","ربط","integration","تكامل"].some(w => lower.includes(w))) {
+      body = "يسعدنا دراسة العمليات التي ترغب في أتمتتها والأنظمة التي تستخدمها، ثم اقتراح تكامل عملي يناسب احتياجك.";
+    } else if (["تسويق","marketing","محتوى","إعلانات"].some(w => lower.includes(w))) {
+      body = "يمكننا مناقشة أهدافك التسويقية والجمهور المستهدف والقنوات المستخدمة، ثم اقتراح خطة مناسبة.";
+    }
+    return "مرحباً " + name + "،\n\n" + opening + "\n\n" + body + "\n\nحتى نتمكن من توجيهك بدقة، هل يمكنك مشاركة مزيد من التفاصيل حول هدفك والجدول الزمني المتوقع؟\n\nمع خالص التحية،\nفريق AUTOMIQ";
+  }
+  function renderLeads() {
+    const filter = $("priority-filter").value;
+    const rows = cachedLeads.filter(row => filter === "all" || classifyLead(row) === filter);
+    $("leads-body").replaceChildren();
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      const priority = document.createElement("td");
+      const urgent = classifyLead(row) === "urgent";
+      priority.textContent = urgent ? "عاجلة — راجعها" : "عادية";
+      priority.style.color = urgent ? "var(--red)" : "var(--green)";
+      const date = document.createElement("td"); date.textContent = row.created_at ? new Date(row.created_at).toLocaleString("ar-SA") : "—";
+      const name = document.createElement("td"); name.textContent = row.name || "—";
+      const email = document.createElement("td"); email.textContent = row.email || "—";
+      const message = document.createElement("td"); message.className = "message"; message.textContent = row.message || "—";
+      const action = document.createElement("td");
+      const suggest = document.createElement("button"); suggest.type = "button"; suggest.className = "btn"; suggest.textContent = "اقتراح رد";
+      suggest.addEventListener("click", () => {
+        $("reply-empty").classList.add("hidden");
+        $("reply-editor").classList.remove("hidden");
+        $("reply-context").textContent = "مسودة للعميل: " + (row.name || "بدون اسم") + " — " + (row.email || "بدون بريد");
+        $("reply-text").value = makeReply(row);
+        $("copy-status").textContent = "";
+        $("reply-panel").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      action.append(suggest);
+      tr.append(priority,date,name,email,message,action); $("leads-body").append(tr);
+    }
+    $("status").textContent = rows.length ? "المعروض " + rows.length + " من أصل " + cachedLeads.length + " طلب." : "لا توجد طلبات تطابق هذا التصنيف.";
+    $("status").className = "success";
+    $("urgent").textContent = cachedLeads.filter(row => classifyLead(row) === "urgent").length;
+  }
+  async function loadLeads() {
     $("status").textContent = "جارٍ تحميل الطلبات...";
     $("leads-body").replaceChildren();
     try {
@@ -61,18 +111,8 @@
       const today = new Date().toLocaleDateString("en-CA");
       $("total").textContent = rows.length;
       $("today").textContent = rows.filter(row => row.created_at && new Date(row.created_at).toLocaleDateString("en-CA") === today).length;
-      $("updated").textContent = new Date().toLocaleTimeString("ar-SA", {hour:"2-digit",minute:"2-digit"});
-      for (const row of rows) {
-        const tr = document.createElement("tr");
-        const date = document.createElement("td");
-        date.textContent = row.created_at ? new Date(row.created_at).toLocaleString("ar-SA") : "—";
-        const name = document.createElement("td"); name.textContent = row.name || "—";
-        const email = document.createElement("td"); email.textContent = row.email || "—";
-        const message = document.createElement("td"); message.className = "message"; message.textContent = row.message || "—";
-        tr.append(date,name,email,message); $("leads-body").append(tr);
-      }
-      $("status").textContent = rows.length ? "تم تحميل " + rows.length + " طلب بنجاح." : "لا توجد طلبات حتى الآن.";
-      $("status").className = "success";
+      cachedLeads = rows;
+      renderLeads();
     } catch (error) {
       $("status").textContent = error.message;
       $("status").className = "error";
@@ -93,7 +133,12 @@
       loginMessage.className = "error";
     } finally { button.disabled = false; }
   });
-  $("refresh").addEventListener("click", loadLeads);\n  $("priority-filter").addEventListener("change", renderLeads);
+  $("refresh").addEventListener("click", loadLeads);
+  $("priority-filter").addEventListener("change", renderLeads);
+  $("copy-reply").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("reply-text").value); $("copy-status").textContent = "تم نسخ المسودة."; $("copy-status").className = "success"; }
+    catch (_) { $("copy-status").textContent = "تعذر النسخ تلقائياً؛ يمكنك تحديد النص ونسخه يدوياً."; $("copy-status").className = "error"; }
+  });
   $("logout").addEventListener("click", showSignedOut);
   try {
     const saved = sessionStorage.getItem("automiq_admin_session");
