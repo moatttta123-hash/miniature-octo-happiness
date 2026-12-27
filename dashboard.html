@@ -56,7 +56,8 @@
     if (urgentWords.some(word => text.includes(word))) return "urgent";
     if (buyingWords.some(word => text.includes(word))) return "normal";
     return "normal";
-  }\n  function makeReply(row) {
+  }
+  function makeReply(row) {
     const name = String(row.name || "عميلنا الكريم").trim();
     const message = String(row.message || "").trim();
     const lower = message.toLowerCase();
