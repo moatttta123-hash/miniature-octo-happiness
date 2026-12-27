@@ -7,10 +7,10 @@
   <title>مساحة العميل | AUTOMIQ</title>
   <style>
     :root{color-scheme:dark;--bg:#10110f;--panel:#191a17;--line:#30312b;--gold:#d9b66e;--muted:#aaa99e;--text:#f4f1e9}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25231a 0,transparent 30%),var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.6}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;animation:page-in .36s ease-out both;background:radial-gradient(circle at 80% 0,#25231a 0,transparent 30%),var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.6}
     .wrap{width:min(1040px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:25px 0;border-bottom:1px solid var(--line)}
     .brand{font-weight:800;letter-spacing:.12em}.brand b{color:var(--gold)}a{color:var(--gold)}button,input,select,textarea{font:inherit}
-    button{cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;color:#16140e;background:var(--gold);font-weight:700}
+    button{cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;color:#16140e;background:var(--gold);font-weight:700}button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px #d9b66e30}button:active:not(:disabled){transform:translateY(0) scale(.98)}a{transition:opacity .18s ease,color .18s ease}a:hover{opacity:.82}.panel,.service,.order{transition:border-color .2s ease,transform .2s ease}.service:hover{transform:translateY(-2px);border-color:#d9b66e88}@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
     button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}
     main{padding:38px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
     h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.2}h2{font-size:20px;margin-bottom:14px}.muted,.hint{color:var(--muted)}.auth{max-width:480px;margin:55px auto}.field{display:grid;gap:7px;margin:14px 0}
@@ -38,7 +38,7 @@
       <section id="workspace" class="hidden">
         <h1>أهلاً بك في AUTOMIQ</h1>
         <p class="muted">اختر خدمة، أرسل المطلوب، وسيتولى النظام إنشاء النتيجة تلقائياً.</p>
-        <div class="panel row"><div><div class="muted">رصيد النقاط</div><div id="balance" class="balance">—</div></div><p class="hint">الرصيد التجريبي لا يُشحن تلقائياً. الاشتراكات والدفع غير مفعّلين حالياً.</p></div>
+        <div class="panel row"><div><div class="muted">رصيد النقاط</div><div id="balance" class="balance">—</div></div><p class="hint">10 نقاط تجريبية للحسابات الجديدة، تُمنح مرة واحدة. الاشتراكات والدفع غير مفعّلين.</p></div>
         <div class="panel"><h2>الخدمات المتاحة</h2><div id="services" class="grid"></div></div>
         <div class="panel">
           <h2>طلب خدمة</h2>
