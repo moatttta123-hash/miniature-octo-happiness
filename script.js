@@ -30,6 +30,19 @@
     menuButton.setAttribute("aria-expanded", "false");
   }));
 
+  const revealTargets = document.querySelectorAll(".services-section, .approach-section, .about-section, .contact-section, .service-card");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+    revealTargets.forEach((element) => { element.classList.add("reveal"); revealObserver.observe(element); });
+  }
+
   document.getElementById("year").textContent = new Date().getFullYear();
 
   const form = document.getElementById("contact-form");
