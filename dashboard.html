@@ -82,13 +82,39 @@
       const message = document.createElement("td"); message.className = "message"; message.textContent = row.message || "—";
       const action = document.createElement("td");
       const suggest = document.createElement("button"); suggest.type = "button"; suggest.className = "btn"; suggest.textContent = "اقتراح رد";
-      suggest.addEventListener("click", () => {
+      suggest.addEventListener("click", async () => {
         $("reply-empty").classList.add("hidden");
         $("reply-editor").classList.remove("hidden");
-        $("reply-context").textContent = "مسودة للعميل: " + (row.name || "بدون اسم") + " — " + (row.email || "بدون بريد");
-        $("reply-text").value = makeReply(row);
-        $("copy-status").textContent = "";
+        $("reply-context").textContent = "جارٍ إنشاء مسودة ذكية للعميل: " + (row.name || "بدون اسم") + " — " + (row.email || "بدون بريد");
+        $("reply-text").value = "";
+        $("copy-status").textContent = "يتواصل الآن مع مساعد Gemini...";
+        $("copy-status").className = "muted";
+        suggest.disabled = true;
         $("reply-panel").scrollIntoView({behavior:"smooth",block:"start"});
+        try {
+          const response = await fetch(SUPABASE_URL + "/functions/v1/draft-reply", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + session.access_token
+            },
+            body: JSON.stringify({ leadId: row.id })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "تعذر إنشاء المسودة (" + response.status + ").");
+          if (!data.draft) throw new Error("لم يُرجع المساعد مسودة.");
+          $("reply-text").value = data.draft;
+          $("reply-context").textContent = "مسودة Gemini للعميل: " + (row.name || "بدون اسم") + " — " + (row.email || "بدون بريد");
+          $("copy-status").textContent = "تم إنشاء المسودة. راجعها وعدّلها قبل استخدامها؛ لم يتم إرسال أي رسالة.";
+          $("copy-status").className = "success";
+        } catch (error) {
+          $("reply-text").value = makeReply(row);
+          $("copy-status").textContent = "تعذر الاتصال بمساعد Gemini: " + error.message + " — عُرضت مسودة احتياطية من القوالب.";
+          $("copy-status").className = "error";
+        } finally {
+          suggest.disabled = false;
+        }
       });
       action.append(suggest);
       tr.append(priority,date,name,email,message,action); $("leads-body").append(tr);
