@@ -67,7 +67,7 @@ async function generateVideoResult(
   const requestBody = {
     model: "gemini-omni-1.2-flash",
     input: `${prompt}
-أنشئ مقطع فيديو فعلياً، وليس وصفاً نصياً فقط. استخدم المواد المتاحة إن ذكرت، وابدأ بمقطع ${duration} بنسبة ${aspectRatio}. لا تضف ادعاءات غير موجودة في مدخل العميل.`,
+أنشئ مقطع فيديو فعلياً، وليس وصفاً نصياً فقط. استخدم المواد المتاحة إن ذكرت، وابدأ بمقطع ${duration} بنسبة ${aspectRatio}. لا تضف ادعاءات غير موجودة في مدخل العميل.` ,
     store: true,
     background: true,
     response_format: {
@@ -79,12 +79,22 @@ async function generateVideoResult(
     },
   };
   const headers = { "Content-Type": "application/json", "x-goog-api-key": gemini };
-  let response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(requestBody) });
-  let interaction = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    console.error("AI video provider error", response.status, JSON.stringify(interaction).slice(0, 1200));
-    throw new Error("AI_VIDEO_PROVIDER_" + response.status);
+  const models = ["gemini-omni-1.2-flash", "gemini-omni-1.1-flash", "gemini-omni-flash-preview"];
+  let usedModel = models[0];
+  let response = new Response();
+  let interaction: any = {};
+  let lastStatus = 500;
+  for (const model of models) {
+    usedModel = model;
+    requestBody.model = model;
+    response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(requestBody) });
+    interaction = await response.json().catch(() => ({}));
+    if (response.ok) break;
+    lastStatus = response.status;
+    console.error("AI video provider error", model, response.status, JSON.stringify(interaction).slice(0, 1200));
+    if (response.status !== 404 && response.status !== 429) throw new Error("AI_VIDEO_PROVIDER_" + response.status);
   }
+  if (!response.ok) throw new Error("AI_VIDEO_PROVIDER_" + lastStatus);
   for (let attempt = 0; attempt < 10 && interaction?.status !== "completed"; attempt += 1) {
     if (interaction?.status === "failed" || interaction?.status === "cancelled") throw new Error("AI_VIDEO_" + String(interaction.status).toUpperCase());
     if (!interaction?.id) break;
@@ -116,7 +126,7 @@ async function generateVideoResult(
   return {
     format: "video",
     content: "تم إنشاء مقطع الفيديو فعلياً. يمكنك تشغيله أو تنزيله من النتيجة.",
-    provider: "gemini-omni-1.2-flash",
+    provider: usedModel,
     video_url: videoUrl,
     video_uri: video.uri ?? null,
     mime_type: video.mime_type ?? "video/mp4",
@@ -196,7 +206,7 @@ ${JSON.stringify(order.input_data ?? {}).slice(0, 12000)}`;
     if (saveError) throw saveError;
     await admin.from("automation_jobs").update({ status: "completed", completed_at: new Date().toISOString(), last_error: null })
       .eq("order_id", order.id).eq("status", "running");
-    await admin.from("service_order_events").insert({ order_id: order.id, event_type: "completed", event_data: { provider: "gemini-2.5-flash" } });
+    await admin.from("service_order_events").insert({ order_id: order.id, event_type: "completed", event_data: { provider: result.provider } });
     return reply({ orderId: order.id, status: "completed", result });
   } catch (err) {
     const reason = err instanceof Error ? err.message : "EXECUTION_FAILED";
