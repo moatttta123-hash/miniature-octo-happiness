@@ -159,7 +159,7 @@
         el("request").value = "";
         if (!orderId) throw new Error("لم يرجع النظام رقم الطلب.");
         const { error: runError } = await supabase.functions.invoke("execute-service-order", { body: { orderId } });
-        if (runError) message(el("order-note"), "حُفظ الطلب، لكن محرك التنفيذ يحتاج إلى النشر والإعداد. " + safeError(runError), "error");
+        if (runError) message(el("order-note"), "حُفظ الطلب، لكن تعذر تشغيله الآن. سيبقى في سجل طلباتك. " + safeError(runError), "error");
         else message(el("order-note"), "اكتمل الطلب أو أصبح ظاهراً في سجل طلباتك.", "success");
         await loadWorkspace();
       } catch (error) {
