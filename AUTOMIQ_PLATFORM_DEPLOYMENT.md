@@ -1,43 +1,44 @@
-# AUTOMIQ platform deployment checklist
+# AUTOMIQ order engine setup
 
-## 1. Apply database migration
-In Supabase Dashboard > SQL Editor, open and run:
-`supabase/migrations/20261227000100_automiq_saas_core.sql`
+The Supabase project already has the initial tables `service_catalog`, `service_orders`, `credit_transactions`, `automation_jobs`, and related tables. The order engine below is written for those table names and columns.
 
-This creates the service catalog, plans, customer accounts, subscriptions, credit ledger, jobs, row-level security, and transactional job submission/refund RPCs.
+## 1. Apply the follow-up SQL
 
-## 2. Configure Edge Function secrets
-Supabase Dashboard > Edge Functions > Secrets. Add:
-- `GEMINI_API_KEY`: Google AI Studio key.
-- `SUPABASE_SERVICE_ROLE_KEY`: Project service_role key (keep secret; never put in GitHub or browser).
+Open Supabase Dashboard → SQL Editor. Copy and run:
+
+`supabase/migrations/20261227000200_automiq_order_engine.sql`
+
+This adds a per-customer points account, an idempotency key on orders, and the RPC functions that atomically debit points, create the order and queue entry, and refund failed orders. It does not grant any points or activate billing.
+
+Do not run `20261227000100_automiq_saas_core.sql` against this database: that older migration uses a different schema (`service_jobs` and `credit_ledger`) from the tables already created here.
+
+## 2. Deploy the Edge Function
+
+Deploy `supabase/functions/execute-service-order/index.ts` using Supabase CLI or the Supabase Dashboard Edge Function editor, under the function name `execute-service-order`. Keep JWT verification enabled.
+
+Add these Edge Function secrets in Supabase:
+- `GEMINI_API_KEY`: the provider key from Google AI Studio.
+- `SUPABASE_SERVICE_ROLE_KEY`: the project's service role key.
 - `ALLOWED_ORIGIN`: `https://moatttta123-hash.github.io`
 
-Supabase normally provides `SUPABASE_URL` and `SUPABASE_ANON_KEY` to Edge Functions. If the runtime does not, configure the project URL and anon key as function secrets. Never send any secret to ChatGPT or commit it.
+Never paste provider or service role keys into GitHub, the website, or this chat. Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY` to functions by default.
 
-## 3. Deploy Edge Function
-Deploy `supabase/functions/execute-service-job/index.ts` as function name `execute-service-job` using Supabase CLI or the Dashboard editor. The function validates the customer's access token, only executes that customer's job, uses Gemini server-side, and refunds credits on execution failure.
+## 3. Publish the customer workspace
 
-## 4. Current supported automatic engines
-The first engine version returns structured text deliverables for:
-- social_post
-- logo_brief (creative brief, not a rendered logo image)
-- article
-- product_copy
-- landing_page (copy and page structure, not a deployed website)
-- business_report
+After merging this branch into the GitHub Pages branch, open `workspace.html` from the published site. Customers can create an account, view active services and their points, submit a request, and see the generated result.
 
-Image rendering, video, production website deployment, OAuth integrations, and live workflow execution are not yet implemented. Add providers and isolated workers before selling these as automated deliverables.
+For automatic execution, both the follow-up SQL and the Edge Function must be deployed. A request is charged and queued in one database transaction, then the workspace invokes the worker. Failed provider calls mark the order failed and request a one-time points refund.
 
-## 5. Billing is not active yet
-The migration seeds draft plan definitions only. Do not collect money or advertise active recurring billing yet. A payment provider checkout and a verified server-side webhook must be implemented. Only that webhook may activate subscriptions and grant monthly credits. Never grant credits based on a browser success redirect.
+## 4. Points and billing
 
-## 6. Customer job submission
-After login, the frontend calls authenticated RPC `submit_service_job` with:
-- `p_service_id`
-- `p_input`
-- `p_idempotency_key` (unique random value, at least 12 chars)
+New customers start with zero points. Billing and recurring subscriptions are not implemented. An administrator may grant test points with the authenticated RPC `admin_adjust_customer_points`. Only a verified payment webhook should grant paid subscription points after billing is implemented; a browser redirect must never grant points.
 
-The RPC atomically checks balance, deducts credits and creates a queued job. Then invoke `execute-service-job` with `{ "jobId": "<returned job_id>" }`. Display the returned result and refresh credit balance.
+## 5. Current service scope
 
-## 7. Before public launch
-Test with two separate customer accounts: each must see only its own profile, credits, ledger and jobs. Test insufficient credits, repeated idempotency key, provider failure/refund, invalid token, and cross-user job IDs. Review SQL policies and Edge Function logs. Configure billing webhooks and terms/privacy/refund policies.
+The initial text engine supports the seeded `content`, `design_brief`, and `website_plan` services, plus `social_post`, `article`, `product_copy`, `landing_page`, and `business_report` if those service keys are added to the catalog. The design service returns a creative brief rather than a rendered image; the website service returns a plan and copy rather than a deployed site.
+
+Image rendering, video, production website publishing, OAuth integrations, and live workflow execution are not implemented. External actions such as publishing, sending customer messages, purchases, or modifying live systems still need explicit customer approval and scoped credentials.
+
+## 6. Launch checks
+
+Before accepting paying customers, verify customer isolation with two accounts, insufficient points, repeated idempotency keys, provider failures and refunds, invalid tokens, and attempts to run another customer's order. Configure a payment provider, signed webhooks, terms, privacy and refund policies before enabling paid plans.

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>مساحة العميل | AUTOMIQ</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10110f;--panel:#191a17;--line:#30312b;--gold:#d9b66e;--muted:#aaa99e;--text:#f4f1e9}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#25231a 0,transparent 30%),var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.6}
+    .wrap{width:min(1040px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:25px 0;border-bottom:1px solid var(--line)}
+    .brand{font-weight:800;letter-spacing:.12em}.brand b{color:var(--gold)}a{color:var(--gold)}button,input,select,textarea{font:inherit}
+    button{cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;color:#16140e;background:var(--gold);font-weight:700}
+    button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}
+    main{padding:38px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+    h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.2}h2{font-size:20px;margin-bottom:14px}.muted,.hint{color:var(--muted)}.auth{max-width:480px;margin:55px auto}.field{display:grid;gap:7px;margin:14px 0}
+    input,select,textarea{width:100%;background:#10110f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+    textarea{min-height:150px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.service{border:1px solid var(--line);border-radius:10px;padding:15px}.service strong{display:block;color:var(--gold);margin-bottom:5px}
+    .balance{font-size:30px;color:var(--gold);font-weight:800}.order{border-top:1px solid var(--line);padding:14px 0}.order pre{white-space:pre-wrap;word-break:break-word;background:#10110f;padding:12px;border-radius:8px;max-height:320px;overflow:auto}
+    .status{color:var(--gold)}.error{color:#ff9d91}.success{color:#a9d7a2}.hidden{display:none!important}.notice{min-height:28px;margin-top:10px}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:17px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><a class="brand" href="./">AUTOMIQ <b>.</b></a><span class="muted">مساحة العميل</span><button id="signout" class="secondary hidden">تسجيل الخروج</button></header>
+    <main>
+      <section id="auth-panel" class="panel auth">
+        <h1>ابدأ مساحة عملك</h1>
+        <p class="muted">سجّل الدخول لمتابعة رصيدك وطلباتك.</p>
+        <form id="auth-form">
+          <label class="field">البريد الإلكتروني<input id="email" type="email" autocomplete="email" required></label>
+          <label class="field">كلمة المرور<input id="password" type="password" minlength="8" autocomplete="current-password" required></label>
+          <div class="row"><button type="submit" id="login">دخول</button><button type="button" id="signup" class="secondary">إنشاء حساب</button></div>
+        </form><p id="auth-note" class="notice muted" aria-live="polite"></p>
+      </section>
+
+      <section id="workspace" class="hidden">
+        <h1>أهلاً بك في AUTOMIQ</h1>
+        <p class="muted">اختر خدمة، أرسل المطلوب، وسيتولى النظام إنشاء النتيجة تلقائياً.</p>
+        <div class="panel row"><div><div class="muted">رصيد النقاط</div><div id="balance" class="balance">—</div></div><p class="hint">الرصيد التجريبي لا يُشحن تلقائياً. الاشتراكات والدفع غير مفعّلين حالياً.</p></div>
+        <div class="panel"><h2>الخدمات المتاحة</h2><div id="services" class="grid"></div></div>
+        <div class="panel">
+          <h2>طلب خدمة</h2>
+          <form id="order-form">
+            <label class="field">الخدمة<select id="service" required></select></label>
+            <label class="field">اشرح النتيجة التي تريدها<textarea id="request" maxlength="8000" required placeholder="اكتب التفاصيل، الجمهور، النبرة، واللغة المطلوبة..."></textarea></label>
+            <button id="submit-order" type="submit">تنفيذ الطلب</button>
+          </form><p id="order-note" class="notice muted" aria-live="polite"></p>
+        </div>
+        <div class="panel"><h2>طلباتي الأخيرة</h2><div id="orders"><p class="muted">جارٍ التحميل…</p></div></div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const supabase = createClient(
+      "https://nzunaazighpxrbarbttb.supabase.co",
+      "sb_publishable_UaaiIDHimMCt7iyI_QDlJA_8KfacBhW"
+    );
+    const el = (id) => document.getElementById(id);
+    let services = [];
+    let busy = false;
+    const message = (node, text, kind = "muted") => { node.textContent = text; node.className = "notice " + kind; };
+    const setSignedIn = (yes) => {
+      el("auth-panel").classList.toggle("hidden", yes);
+      el("workspace").classList.toggle("hidden", !yes);
+      el("signout").classList.toggle("hidden", !yes);
+    };
+    function safeError(error) {
+      const text = String(error?.message || error || "");
+      if (text.includes("insufficient_points")) return "رصيد النقاط غير كافٍ لهذا الطلب.";
+      if (text.includes("invalid_idempotency_key")) return "تعذر إنشاء رقم الطلب. أعد المحاولة.";
+      return text || "حدث خطأ. أعد المحاولة.";
+    }
+    async function loadWorkspace() {
+      setSignedIn(true);
+      const [{ data: account, error: accountError }, { data: catalog, error: catalogError }] = await Promise.all([
+        supabase.from("credit_accounts").select("balance").maybeSingle(),
+        supabase.from("service_catalog").select("id,service_key,name_ar,name_en,description_ar,description_en,base_points").eq("is_active", true).order("name_ar"),
+      ]);
+      if (accountError) message(el("order-note"), "لم أستطع قراءة الرصيد. تأكد من تطبيق تحديث قاعدة البيانات.", "error");
+      el("balance").textContent = account?.balance ?? 0;
+      if (catalogError) { el("services").textContent = "تعذر تحميل الخدمات."; return; }
+      services = catalog || [];
+      el("services").replaceChildren();
+      el("service").replaceChildren();
+      for (const item of services) {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item.name_ar + " — " + item.base_points + " نقطة";
+        el("service").append(option);
+        const card = document.createElement("article");
+        card.className = "service";
+        const title = document.createElement("strong");
+        title.textContent = item.name_ar + " · " + item.base_points + " نقطة";
+        const desc = document.createElement("span");
+        desc.className = "muted";
+        desc.textContent = item.description_ar || "";
+        card.append(title, desc);
+        el("services").append(card);
+      }
+      await loadOrders();
+    }
+    async function loadOrders() {
+      const { data, error } = await supabase.from("service_orders")
+        .select("id,status,points_cost,result_data,error_message,created_at")
+        .order("created_at", { ascending: false }).limit(20);
+      const host = el("orders");
+      host.replaceChildren();
+      if (error) { host.textContent = "تعذر تحميل الطلبات."; return; }
+      if (!data?.length) { host.textContent = "لا توجد طلبات حتى الآن."; return; }
+      for (const order of data) {
+        const box = document.createElement("article");
+        box.className = "order";
+        const title = document.createElement("strong");
+        title.textContent = new Date(order.created_at).toLocaleString("ar") + " · " + order.points_cost + " نقطة · ";
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = order.status;
+        box.append(title, status);
+        const text = order.result_data?.content;
+        if (text) { const pre = document.createElement("pre"); pre.textContent = text; box.append(pre); }
+        if (order.error_message) { const err = document.createElement("p"); err.className = "error"; err.textContent = "تعذر التنفيذ: " + order.error_message; box.append(err); }
+        host.append(box);
+      }
+    }
+
+    el("auth-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { error } = await supabase.auth.signInWithPassword({ email: el("email").value.trim(), password: el("password").value });
+      if (error) message(el("auth-note"), safeError(error), "error");
+      else { message(el("auth-note"), "تم تسجيل الدخول.", "success"); await loadWorkspace(); }
+    });
+    el("signup").addEventListener("click", async () => {
+      const { data, error } = await supabase.auth.signUp({ email: el("email").value.trim(), password: el("password").value });
+      if (error) message(el("auth-note"), safeError(error), "error");
+      else if (data.session) await loadWorkspace();
+      else message(el("auth-note"), "تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.", "success");
+    });
+    el("signout").addEventListener("click", async () => { await supabase.auth.signOut(); setSignedIn(false); });
+    el("order-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const serviceId = el("service").value;
+      const requestText = el("request").value.trim();
+      if (!serviceId || !requestText) return;
+      busy = true; el("submit-order").disabled = true;
+      message(el("order-note"), "جارٍ إنشاء الطلب وتنفيذه…");
+      try {
+        const key = crypto.randomUUID();
+        const { data, error } = await supabase.rpc("submit_service_order", {
+          p_service_id: serviceId,
+          p_input: { request: requestText, language: "ar" },
+          p_idempotency_key: key,
+        });
+        if (error) throw error;
+        const orderId = data?.order_id;
+        el("request").value = "";
+        if (!orderId) throw new Error("لم يرجع النظام رقم الطلب.");
+        const { error: runError } = await supabase.functions.invoke("execute-service-order", { body: { orderId } });
+        if (runError) message(el("order-note"), "حُفظ الطلب، لكن محرك التنفيذ يحتاج إلى النشر والإعداد. " + safeError(runError), "error");
+        else message(el("order-note"), "اكتمل الطلب أو أصبح ظاهراً في سجل طلباتك.", "success");
+        await loadWorkspace();
+      } catch (error) {
+        message(el("order-note"), safeError(error), "error");
+      } finally { busy = false; el("submit-order").disabled = false; }
+    });
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) await loadWorkspace();
+    supabase.auth.onAuthStateChange((_event, sessionNow) => { if (!sessionNow) setSignedIn(false); });
+  </script>
+</body>
+</html>
