@@ -61,7 +61,7 @@ async function generateVideoResult(
     : {};
   const requestedFormat = String(context.duration ?? context.platform ?? "");
   const aspectRatio = /9:16|vertical|ريلز|reels|تيك.?توك|story|ستوري/i.test(requestedFormat) ? "9:16" : "16:9";
-  const durationMatch = requestedFormat.match(/(?:^|\\D)([4-8])(?:\\s*(?:ث|sec|s))?/i);
+  const durationMatch = requestedFormat.match(/(?:^|\D)([4-8])(?:\s*(?:ث|sec|s))?/i);
   const duration = durationMatch ? `${durationMatch[1]}s` : "8s";
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
   const requestBody = {
@@ -99,7 +99,7 @@ async function generateVideoResult(
   if (interaction?.status !== "completed") throw new Error("AI_VIDEO_TIMEOUT");
   const video = findVideoBlock(interaction);
   if (!video) throw new Error("AI_VIDEO_EMPTY");
-  let videoUrl: string | null = video.uri && /^https?:\\/\\//i.test(video.uri) ? video.uri : null;
+  let videoUrl: string | null = video.uri && /^https?:\/\//i.test(video.uri) ? video.uri : null;
   if (!videoUrl && video.data) {
     const base64 = video.data.includes(",") ? video.data.split(",").pop()! : video.data;
     const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
