@@ -21,6 +21,7 @@
     input,select,textarea{width:100%;background:#10110f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
     textarea{min-height:150px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.service{border:1px solid var(--line);border-radius:10px;padding:15px}.service strong{display:block;color:var(--gold);margin-bottom:5px}.service details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.service summary{cursor:pointer;color:var(--gold);font-size:13px}.service ul{margin:8px 0 0;padding-right:18px;color:var(--muted);font-size:13px}.service li{margin:4px 0}
     .balance{font-size:30px;color:var(--gold);font-weight:800}.order{border-top:1px solid var(--line);padding:14px 0}.order pre{white-space:pre-wrap;word-break:break-word;background:#10110f;padding:12px;border-radius:8px;max-height:320px;overflow:auto}
+    .order video{display:block;width:100%;max-height:520px;margin:12px 0;border:1px solid var(--line);border-radius:10px;background:#000}.download-link{display:inline-block;margin:0 0 10px;color:var(--gold);font-size:13px}
     .status{color:var(--gold)}.error{color:#ff9d91}.success{color:#a9d7a2}.hidden{display:none!important}.notice{min-height:28px;margin-top:10px}
     @media(max-width:700px){.service-specific-fields{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:17px}}
   </style>
@@ -253,6 +254,23 @@
         status.className = "status";
         status.textContent = order.status;
         box.append(title, status);
+        const mediaUrl = order.result_data?.video_url || order.result_data?.video_uri;
+        if (typeof mediaUrl === "string" && /^(https?:\\/\\/|data:video\\/)/i.test(mediaUrl)) {
+          const video = document.createElement("video");
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.src = mediaUrl;
+          box.append(video);
+          const download = document.createElement("a");
+          download.className = "download-link";
+          download.href = mediaUrl;
+          download.target = "_blank";
+          download.rel = "noopener";
+          download.download = "AUTOMIQ-video.mp4";
+          download.textContent = "فتح أو تنزيل الفيديو";
+          box.append(download);
+        }
         const text = order.result_data?.content;
         if (text) {
           const pre = document.createElement("pre"); pre.textContent = text; box.append(pre);
