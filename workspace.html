@@ -15,7 +15,7 @@
     main{padding:38px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
     h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.2}h2{font-size:20px;margin-bottom:14px}.muted,.hint{color:var(--muted)}.auth{max-width:480px;margin:55px auto}.field{display:grid;gap:7px;margin:14px 0}
     input,select,textarea{width:100%;background:#10110f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
-    textarea{min-height:150px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.service{border:1px solid var(--line);border-radius:10px;padding:15px}.service strong{display:block;color:var(--gold);margin-bottom:5px}
+    textarea{min-height:150px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.service{border:1px solid var(--line);border-radius:10px;padding:15px}.service strong{display:block;color:var(--gold);margin-bottom:5px}.service details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.service summary{cursor:pointer;color:var(--gold);font-size:13px}.service ul{margin:8px 0 0;padding-right:18px;color:var(--muted);font-size:13px}.service li{margin:4px 0}
     .balance{font-size:30px;color:var(--gold);font-weight:800}.order{border-top:1px solid var(--line);padding:14px 0}.order pre{white-space:pre-wrap;word-break:break-word;background:#10110f;padding:12px;border-radius:8px;max-height:320px;overflow:auto}
     .status{color:var(--gold)}.error{color:#ff9d91}.success{color:#a9d7a2}.hidden{display:none!important}.notice{min-height:28px;margin-top:10px}
     @media(max-width:700px){.service-specific-fields{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:17px}}
@@ -68,6 +68,20 @@
       el("auth-panel").classList.toggle("hidden", yes);
       el("workspace").classList.toggle("hidden", !yes);
       el("signout").classList.toggle("hidden", !yes);
+    };
+    const serviceBlueprints = {
+      content: {
+        foundations: ["هدف واضح", "جمهور محدد", "قيمة مقترحة", "رسالة واحدة", "منصة مناسبة", "نبرة متسقة", "افتتاحية جاذبة", "نص سهل القراءة", "دعوة إجراء واحدة", "مراجعة الدقة واللغة"],
+        features: ["عنوانان بديلان", "نسخة طويلة", "نسخة قصيرة", "دعوة لاتخاذ إجراء", "وسوم مناسبة", "فكرة بصرية", "اقتراح توقيت نشر", "صيغة تفاعل", "تكييف للمنصة", "قائمة تحقق قبل النشر"]
+      },
+      website_plan: {
+        foundations: ["هدف العمل", "الجمهور", "القيمة المقترحة", "رحلة المستخدم", "خريطة الصفحات", "بنية المحتوى", "أولوية التحويل", "عناصر الثقة", "الأداء", "إتاحة الاستخدام"],
+        features: ["خريطة موقع", "هدف كل صفحة", "هيكل الصفحة الرئيسية", "نصوص العناوين", "دعوات إجراء", "محتوى الصفحات الأساسي", "أسئلة شائعة", "تجربة الجوال", "عناصر SEO أولية", "قائمة تحقق قبل الإطلاق"]
+      },
+      design_brief: {
+        foundations: ["هدف التصميم", "الجمهور", "الرسالة", "المنصة والمقاس", "التسلسل البصري", "نقطة التركيز", "التكوين", "الألوان", "الخطوط", "سهولة القراءة والوصول"],
+        features: ["مفهوم إبداعي", "بديلان للفكرة", "لوحة ألوان HEX", "توصية خطوط", "وصف العناصر", "نص داخل التصميم", "اتجاه الصور", "نسخ للمقاسات", "تعليمات التنفيذ", "قائمة تحقق للتسليم"]
+      }
     };
     const serviceInputDefinitions = {
       content: [
@@ -138,6 +152,22 @@
         desc.className = "muted";
         desc.textContent = item.description_ar || "";
         card.append(title, desc);
+        const blueprint = serviceBlueprints[item.service_key];
+        if (blueprint) {
+          const details = document.createElement("details");
+          const summary = document.createElement("summary");
+          summary.textContent = "الأساسات والميزات";
+          details.append(summary);
+          for (const [label, values] of [["الأساسات", blueprint.foundations], ["الميزات", blueprint.features]]) {
+            const heading = document.createElement("strong");
+            heading.textContent = label;
+            heading.style.marginTop = "10px";
+            const list = document.createElement("ul");
+            values.forEach((value) => { const li = document.createElement("li"); li.textContent = value; list.append(li); });
+            details.append(heading, list);
+          }
+          card.append(details);
+        }
         el("services").append(card);
       }
       el("service").onchange = renderServiceFields;
@@ -254,7 +284,7 @@
         const context = Object.fromEntries([...document.querySelectorAll("[data-service-context]")].map((input) => [input.dataset.serviceContext, input.value.trim()]).filter(([, value]) => value));
         const { data, error } = await supabase.rpc("submit_service_order", {
           p_service_id: serviceId,
-          p_input: { request: requestText, language: "ar", service_key: selectedService?.service_key, context },
+          p_input: { request: requestText, language: "ar", service_key: selectedService?.service_key, context, blueprint: serviceBlueprints[selectedService?.service_key] ?? null },
           p_idempotency_key: key,
         });
         if (error) throw error;
