@@ -115,7 +115,24 @@
         .order("created_at", { ascending: false }).limit(20);
       const host = el("orders");
       host.replaceChildren();
-      if (error) { host.textContent = "تعذر تحميل الطلبات."; return; }
+      if (error) {
+        const note = document.createElement("p");
+        note.className = "error";
+        note.textContent = "تعذر تحميل الطلبات. أعد المحاولة بعد لحظة.";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "secondary";
+        retry.textContent = "إعادة تحميل الطلبات";
+        retry.addEventListener("click", loadOrders);
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "تفاصيل الخطأ";
+        const detail = document.createElement("pre");
+        detail.textContent = [error.code, error.message].filter(Boolean).join(": ").slice(0, 300);
+        details.append(summary, detail);
+        host.append(note, retry, details);
+        return;
+      }
       if (!data?.length) { host.textContent = "لا توجد طلبات حتى الآن."; return; }
       for (const order of data) {
         const box = document.createElement("article");
