@@ -13,6 +13,10 @@
     button{cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;color:#16140e;background:var(--gold);font-weight:700}button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px #d9b66e30}button:active:not(:disabled){transform:translateY(0) scale(.98)}a{transition:opacity .18s ease,color .18s ease}a:hover{opacity:.82}.panel,.service,.order{transition:border-color .2s ease,transform .2s ease}.service:hover{transform:translateY(-2px);border-color:#d9b66e88}@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
     button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}.service-search-label{max-width:440px}.prompt-tools{margin:0 0 16px}.service-specific-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.service-specific-fields .field{margin:8px 0 14px}.prompt-tools button{padding:7px 11px;font-size:13px}.order button{margin-top:10px}.service[hidden]{display:none!important}
     main{padding:38px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+    .workspace-intro{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 30px;background:linear-gradient(135deg,#211f17,#171815 58%);border-color:#4b412a}
+    .eyebrow,.step-label{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .workspace-intro h1{margin:6px 0 8px}.workspace-intro p{max-width:650px;margin-bottom:0}.intro-metric{min-width:180px;padding:16px 18px;border:1px solid #4b412a;border-radius:12px;background:#10110f;text-align:center}.intro-metric span,.intro-metric small{display:block;color:var(--muted);font-size:12px}.intro-metric strong{display:block;color:var(--gold);font-size:34px;line-height:1.15}
+    .flow-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:18px;align-items:start}.flow-grid>.panel{margin:0}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.section-head h2{margin:2px 0 4px}.section-head p{margin:0;color:var(--muted);font-size:13px}.section-note{color:var(--muted);font-size:12px;white-space:nowrap}.services-panel{min-height:100%}.services-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service{background:#151613}.service.featured-service{border-color:#a98b4d;background:linear-gradient(160deg,#242016,#151613)}.service-badge{display:inline-block;margin-top:10px;padding:3px 8px;border-radius:999px;background:#d9b66e1c;color:var(--gold);font-size:11px}.order-panel{position:sticky;top:16px}.orders-panel{margin-top:18px}.orders-panel h2{margin-bottom:0}
     h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.2}h2{font-size:20px;margin-bottom:14px}.muted,.hint{color:var(--muted)}.auth{max-width:480px;margin:55px auto}.field{display:grid;gap:7px;margin:14px 0}
     input,select,textarea{width:100%;background:#10110f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
     textarea{min-height:150px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.service{border:1px solid var(--line);border-radius:10px;padding:15px}.service strong{display:block;color:var(--gold);margin-bottom:5px}.service details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.service summary{cursor:pointer;color:var(--gold);font-size:13px}.service ul{margin:8px 0 0;padding-right:18px;color:var(--muted);font-size:13px}.service li{margin:4px 0}
@@ -36,21 +40,45 @@
       </section>
 
       <section id="workspace" class="hidden">
-        <h1>أهلاً بك في AUTOMIQ</h1>
-        <p class="muted">اختر خدمة، أرسل المطلوب، وسيتولى النظام إنشاء النتيجة تلقائياً.</p>
-        <div class="panel row"><div><div class="muted">رصيد النقاط</div><div id="balance" class="balance">—</div></div><p class="hint">10 نقاط تجريبية للحسابات الجديدة، تُمنح مرة واحدة. الاشتراكات والدفع غير مفعّلين.</p></div>
-        <div class="panel"><h2>الخدمات المتاحة</h2><label class="field service-search-label">ابحث في الخدمات<input id="service-search" type="search" placeholder="اكتب اسم الخدمة أو وصفها..." autocomplete="off"></label><div id="services" class="grid"></div></div>
-        <div class="panel">
-          <h2>طلب خدمة</h2>
-          <form id="order-form">
-            <label class="field">الخدمة<select id="service" required></select></label>
-            <div id="service-specific-fields" class="grid service-specific-fields"></div>
-            <label class="field">اشرح النتيجة التي تريدها<textarea id="request" maxlength="8000" required placeholder="اكتب التفاصيل، الجمهور، النبرة، واللغة المطلوبة..."></textarea></label>
-            <div class="row prompt-tools" aria-label="قوالب سريعة"><span class="muted">ابدأ بقالب:</span><button type="button" class="secondary" data-template="marketing">محتوى تسويقي</button><button type="button" class="secondary" data-template="social">منشور اجتماعي</button><button type="button" class="secondary" data-template="website">فكرة موقع</button></div>
-            <button id="submit-order" type="submit">تنفيذ الطلب</button>
-          </form><p id="order-note" class="notice muted" aria-live="polite"></p>
+        <div class="workspace-intro panel">
+          <div>
+            <span class="eyebrow">AUTOMIQ · مساحة إنتاج ذكية</span>
+            <h1>حوّل فكرتك إلى مخرج جاهز</h1>
+            <p class="muted">اختر الخدمة، املأ التفاصيل الأساسية، وسيصنع لك النظام مخرجاً منظماً يمكنك مراجعته ونسخه وتنفيذه.</p>
+          </div>
+          <div class="intro-metric"><span>رصيدك الحالي</span><strong id="balance">—</strong><small>نقطة متاحة للاستخدام</small></div>
         </div>
-        <div class="panel"><h2>طلباتي الأخيرة</h2><div id="orders"><p class="muted">جارٍ التحميل…</p></div></div>
+
+        <div class="flow-grid">
+          <section class="panel services-panel">
+            <div class="section-head">
+              <div><span class="step-label">01 · الاختيار</span><h2>اختر نوع المخرج</h2><p>كل خدمة تحتوي على أساسات واضحة وميزات عملية.</p></div>
+              <span class="section-note">4 خدمات</span>
+            </div>
+            <label class="field service-search-label">ابحث في الخدمات<input id="service-search" type="search" placeholder="اكتب اسم الخدمة أو وصفها..." autocomplete="off"></label>
+            <div id="services" class="grid"></div>
+          </section>
+
+          <section class="panel order-panel">
+            <div class="section-head">
+              <div><span class="step-label">02 · التنفيذ</span><h2>ابنِ طلبك</h2><p>أضف السياق الذي يجعل النتيجة أقرب لما تريده.</p></div>
+            </div>
+            <form id="order-form">
+              <label class="field">الخدمة<select id="service" required></select></label>
+              <div id="service-specific-fields" class="grid service-specific-fields"></div>
+              <label class="field">اشرح النتيجة التي تريدها<textarea id="request" maxlength="8000" required placeholder="اكتب الهدف، التفاصيل، اللغة، والنتيجة المتوقعة..."></textarea></label>
+              <div class="row prompt-tools" aria-label="قوالب سريعة"><span class="muted">قالب سريع:</span><button type="button" class="secondary" data-template="marketing">محتوى تسويقي</button><button type="button" class="secondary" data-template="social">منشور اجتماعي</button><button type="button" class="secondary" data-template="video">فيديو قصير</button><button type="button" class="secondary" data-template="website">فكرة موقع</button></div>
+              <button id="submit-order" type="submit">تنفيذ الطلب</button>
+            </form><p id="order-note" class="notice muted" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <section class="panel orders-panel">
+          <div class="section-head">
+            <div><span class="step-label">03 · المتابعة</span><h2>طلباتي الأخيرة</h2><p>راجع النتائج، انسخها، أو أعد تشغيل الطلبات المعلّقة.</p></div>
+          </div>
+          <div id="orders"><p class="muted">جارٍ التحميل…</p></div>
+        </section>
       </section>
     </main>
   </div>
@@ -74,6 +102,10 @@
         foundations: ["هدف واضح", "جمهور محدد", "قيمة مقترحة", "رسالة واحدة", "منصة مناسبة", "نبرة متسقة", "افتتاحية جاذبة", "نص سهل القراءة", "دعوة إجراء واحدة", "مراجعة الدقة واللغة"],
         features: ["عنوانان بديلان", "نسخة طويلة", "نسخة قصيرة", "دعوة لاتخاذ إجراء", "وسوم مناسبة", "فكرة بصرية", "اقتراح توقيت نشر", "صيغة تفاعل", "تكييف للمنصة", "قائمة تحقق قبل النشر"]
       },
+      video_design: {
+        foundations: ["الهدف والنتيجة", "الجمهور", "الرسالة", "المنصة والمقاس", "المدة", "النبرة", "الأسلوب البصري", "الإيقاع", "الدعوة للإجراء", "متطلبات العلامة"],
+        features: ["عنوان الفكرة", "ملخص إبداعي", "سيناريو زمني مشهدي", "نص التعليق الصوتي", "النصوص على الشاشة", "قائمة اللقطات", "الحركة والانتقالات", "الموسيقى والمؤثرات", "نسخة قصيرة بديلة", "مواصفات التصدير وقائمة التسليم"]
+      },
       website_plan: {
         foundations: ["هدف العمل", "الجمهور", "القيمة المقترحة", "رحلة المستخدم", "خريطة الصفحات", "بنية المحتوى", "أولوية التحويل", "عناصر الثقة", "الأداء", "إتاحة الاستخدام"],
         features: ["خريطة موقع", "هدف كل صفحة", "هيكل الصفحة الرئيسية", "نصوص العناوين", "دعوات إجراء", "محتوى الصفحات الأساسي", "أسئلة شائعة", "تجربة الجوال", "عناصر SEO أولية", "قائمة تحقق قبل الإطلاق"]
@@ -88,6 +120,13 @@
         { key: "audience", label: "الجمهور المستهدف", placeholder: "مثال: أصحاب المتاجر الصغيرة" },
         { key: "platform", label: "القناة أو المنصة", placeholder: "مثال: إنستغرام أو بريد إلكتروني" },
         { key: "tone", label: "النبرة", placeholder: "مثال: ودودة ومهنية" }
+      ],
+      video_design: [
+        { key: "video_goal", label: "هدف الفيديو", placeholder: "مثال: إعلان، شرح خدمة، أو إطلاق منتج" },
+        { key: "audience", label: "الجمهور المستهدف", placeholder: "من سيشاهد الفيديو؟" },
+        { key: "duration", label: "المدة والمنصة", placeholder: "مثال: 30 ثانية لريلز" },
+        { key: "style", label: "الأسلوب البصري", placeholder: "مثال: سينمائي، سريع، فاخر" },
+        { key: "assets", label: "المواد المتاحة", placeholder: "مثال: شعار، صور منتج، لقطات، ألوان" }
       ],
       design_brief: [
         { key: "brand", label: "اسم العلامة أو المشروع", placeholder: "اكتب الاسم أو الفكرة" },
@@ -144,7 +183,7 @@
         option.textContent = item.name_ar + " — " + item.base_points + " نقطة";
         el("service").append(option);
         const card = document.createElement("article");
-        card.className = "service";
+        card.className = "service" + (item.service_key === "video_design" ? " featured-service" : "");
         card.dataset.search = [item.name_ar, item.name_en, item.description_ar, item.description_en].join(" ").toLocaleLowerCase();
         const title = document.createElement("strong");
         title.textContent = item.name_ar + " · " + item.base_points + " نقطة";
@@ -152,6 +191,7 @@
         desc.className = "muted";
         desc.textContent = item.description_ar || "";
         card.append(title, desc);
+        if (item.service_key === "video_design") { const badge = document.createElement("span"); badge.className = "service-badge"; badge.textContent = "جديد · مخرج فيديو"; card.append(badge); }
         const blueprint = serviceBlueprints[item.service_key];
         if (blueprint) {
           const details = document.createElement("details");
@@ -261,6 +301,7 @@
     el("signout").addEventListener("click", async () => { await supabase.auth.signOut(); setSignedIn(false); });
     const promptTemplates = {
       marketing: "اكتب محتوى تسويقياً لـ [الخدمة أو المنتج]. الجمهور المستهدف: [الجمهور]. النبرة: [النبرة]. اللغة: العربية.",
+      video: "صمّم فيديو قصيراً عن [الموضوع] مدته [المدة] لمنصة [المنصة]. الجمهور: [الجمهور]. الأسلوب: [الأسلوب]. أذكر المواد المتاحة.",
       social: "أنشئ منشوراً لمنصة [اسم المنصة] عن [الموضوع]. الجمهور: [الجمهور]. أضف دعوة واضحة للتفاعل.",
       website: "اقترح هيكل موقع لـ [نوع النشاط]. الجمهور: [الجمهور]. أدرج الصفحات الأساسية والعنوان الرئيسي ودعوات الإجراء."
     };
