@@ -2,3 +2,11 @@
 
 /* Clear service deliverables */
 .service-output{display:block;margin-top:14px;padding-top:10px;border-top:1px solid rgba(211,180,122,.18);font-size:10px;line-height:1.8;color:var(--gold);opacity:.88;max-width:290px}.service-card{min-height:310px}@media(max-width:900px){.service-card{min-height:290px}}@media(max-width:700px){.service-card{min-height:0}}
+
+/* Homepage to workspace connection and smoother section motion */
+.workspace-cta{border-color:rgba(230,202,145,.48);background:rgba(201,169,110,.06)}
+.workspace-cta:hover{background:rgba(201,169,110,.16)}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal.is-visible{opacity:1;transform:translateY(0)}
+@media(max-width:680px){.nav-links{display:flex;visibility:hidden;opacity:0;transform:translateY(-8px);max-height:0;overflow:hidden;padding:0 6%;transition:opacity .22s ease,transform .22s ease,max-height .28s ease,padding .28s ease,visibility .28s}.nav-links.open{visibility:visible;opacity:1;transform:translateY(0);max-height:420px;padding:22px 6%}.workspace-cta{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
