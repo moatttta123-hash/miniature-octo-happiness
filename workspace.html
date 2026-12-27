@@ -11,7 +11,7 @@
     .wrap{width:min(1040px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:25px 0;border-bottom:1px solid var(--line)}
     .brand{font-weight:800;letter-spacing:.12em}.brand b{color:var(--gold)}a{color:var(--gold)}button,input,select,textarea{font:inherit}
     button{cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;color:#16140e;background:var(--gold);font-weight:700}button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px #d9b66e30}button:active:not(:disabled){transform:translateY(0) scale(.98)}a{transition:opacity .18s ease,color .18s ease}a:hover{opacity:.82}.panel,.service,.order{transition:border-color .2s ease,transform .2s ease}.service:hover{transform:translateY(-2px);border-color:#d9b66e88}@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-    button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}
+    button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}.service-search-label{max-width:440px}.prompt-tools{margin:0 0 16px}.prompt-tools button{padding:7px 11px;font-size:13px}.order button{margin-top:10px}.service[hidden]{display:none!important}
     main{padding:38px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
     h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.2}h2{font-size:20px;margin-bottom:14px}.muted,.hint{color:var(--muted)}.auth{max-width:480px;margin:55px auto}.field{display:grid;gap:7px;margin:14px 0}
     input,select,textarea{width:100%;background:#10110f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
@@ -39,12 +39,13 @@
         <h1>أهلاً بك في AUTOMIQ</h1>
         <p class="muted">اختر خدمة، أرسل المطلوب، وسيتولى النظام إنشاء النتيجة تلقائياً.</p>
         <div class="panel row"><div><div class="muted">رصيد النقاط</div><div id="balance" class="balance">—</div></div><p class="hint">10 نقاط تجريبية للحسابات الجديدة، تُمنح مرة واحدة. الاشتراكات والدفع غير مفعّلين.</p></div>
-        <div class="panel"><h2>الخدمات المتاحة</h2><div id="services" class="grid"></div></div>
+        <div class="panel"><h2>الخدمات المتاحة</h2><label class="field service-search-label">ابحث في الخدمات<input id="service-search" type="search" placeholder="اكتب اسم الخدمة أو وصفها..." autocomplete="off"></label><div id="services" class="grid"></div></div>
         <div class="panel">
           <h2>طلب خدمة</h2>
           <form id="order-form">
             <label class="field">الخدمة<select id="service" required></select></label>
             <label class="field">اشرح النتيجة التي تريدها<textarea id="request" maxlength="8000" required placeholder="اكتب التفاصيل، الجمهور، النبرة، واللغة المطلوبة..."></textarea></label>
+            <div class="row prompt-tools" aria-label="قوالب سريعة"><span class="muted">ابدأ بقالب:</span><button type="button" class="secondary" data-template="marketing">محتوى تسويقي</button><button type="button" class="secondary" data-template="social">منشور اجتماعي</button><button type="button" class="secondary" data-template="website">فكرة موقع</button></div>
             <button id="submit-order" type="submit">تنفيذ الطلب</button>
           </form><p id="order-note" class="notice muted" aria-live="polite"></p>
         </div>
@@ -92,6 +93,7 @@
         el("service").append(option);
         const card = document.createElement("article");
         card.className = "service";
+        card.dataset.search = [item.name_ar, item.name_en, item.description_ar, item.description_en].join(" ").toLocaleLowerCase();
         const title = document.createElement("strong");
         title.textContent = item.name_ar + " · " + item.base_points + " نقطة";
         const desc = document.createElement("span");
@@ -100,6 +102,11 @@
         card.append(title, desc);
         el("services").append(card);
       }
+      const search = el("service-search");
+      search.oninput = () => {
+        const term = search.value.trim().toLocaleLowerCase();
+        el("services").querySelectorAll(".service").forEach((card) => { card.hidden = term && !card.dataset.search.includes(term); });
+      };
       await loadOrders();
     }
     async function loadOrders() {
@@ -120,7 +127,12 @@
         status.textContent = order.status;
         box.append(title, status);
         const text = order.result_data?.content;
-        if (text) { const pre = document.createElement("pre"); pre.textContent = text; box.append(pre); }
+        if (text) {
+          const pre = document.createElement("pre"); pre.textContent = text; box.append(pre);
+          const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary"; copy.textContent = "نسخ النتيجة";
+          copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(text); copy.textContent = "تم النسخ"; setTimeout(() => { copy.textContent = "نسخ النتيجة"; }, 1600); } catch { copy.textContent = "تعذر النسخ"; } });
+          box.append(copy);
+        }
         if (order.error_message) { const err = document.createElement("p"); err.className = "error"; err.textContent = "تعذر التنفيذ: " + order.error_message; box.append(err); }
         host.append(box);
       }
@@ -139,6 +151,17 @@
       else message(el("auth-note"), "تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.", "success");
     });
     el("signout").addEventListener("click", async () => { await supabase.auth.signOut(); setSignedIn(false); });
+    const promptTemplates = {
+      marketing: "اكتب محتوى تسويقياً لـ [الخدمة أو المنتج]. الجمهور المستهدف: [الجمهور]. النبرة: [النبرة]. اللغة: العربية.",
+      social: "أنشئ منشوراً لمنصة [اسم المنصة] عن [الموضوع]. الجمهور: [الجمهور]. أضف دعوة واضحة للتفاعل.",
+      website: "اقترح هيكل موقع لـ [نوع النشاط]. الجمهور: [الجمهور]. أدرج الصفحات الأساسية والعنوان الرئيسي ودعوات الإجراء."
+    };
+    document.querySelectorAll("[data-template]").forEach((button) => button.addEventListener("click", () => {
+      const existing = el("request").value.trim();
+      el("request").value = promptTemplates[button.dataset.template] + (existing ? "\\n\\n" + existing : "");
+      el("request").focus();
+    }));
+
     el("order-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       if (busy) return;
