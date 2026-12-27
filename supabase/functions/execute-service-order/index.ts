@@ -51,7 +51,7 @@ function findVideoBlock(value: unknown): VideoBlock | null {
 async function generateVideoResult(
   prompt: string,
   gemini: string,
-  admin: ReturnType<typeof createClient>,
+  admin: any,
   userId: string,
   orderId: string,
   inputData: Record<string, unknown>,
@@ -102,7 +102,9 @@ async function generateVideoResult(
   let videoUrl: string | null = video.uri && /^https?:\/\//i.test(video.uri) ? video.uri : null;
   if (!videoUrl && video.data) {
     const base64 = video.data.includes(",") ? video.data.split(",").pop()! : video.data;
-    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     const path = `${userId}/${orderId}.mp4`;
     const { error: uploadError } = await admin.storage.from("generated-videos").upload(path, bytes, {
       contentType: video.mime_type ?? "video/mp4",
