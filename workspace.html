@@ -11,14 +11,14 @@
     .wrap{width:min(1040px,calc(100% - 32px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:25px 0;border-bottom:1px solid var(--line)}
     .brand{font-weight:800;letter-spacing:.12em}.brand b{color:var(--gold)}a{color:var(--gold)}button,input,select,textarea{font:inherit}
     button{cursor:pointer;border:1px solid var(--gold);border-radius:8px;padding:10px 16px;color:#16140e;background:var(--gold);font-weight:700}button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px #d9b66e30}button:active:not(:disabled){transform:translateY(0) scale(.98)}a{transition:opacity .18s ease,color .18s ease}a:hover{opacity:.82}.panel,.service,.order{transition:border-color .2s ease,transform .2s ease}.service:hover{transform:translateY(-2px);border-color:#d9b66e88}@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-    button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}.service-search-label{max-width:440px}.prompt-tools{margin:0 0 16px}.prompt-tools button{padding:7px 11px;font-size:13px}.order button{margin-top:10px}.service[hidden]{display:none!important}
+    button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}.service-search-label{max-width:440px}.prompt-tools{margin:0 0 16px}.service-specific-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.service-specific-fields .field{margin:8px 0 14px}.prompt-tools button{padding:7px 11px;font-size:13px}.order button{margin-top:10px}.service[hidden]{display:none!important}
     main{padding:38px 0 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
     h1,h2,p{margin-top:0}h1{font-size:clamp(28px,5vw,42px);line-height:1.2}h2{font-size:20px;margin-bottom:14px}.muted,.hint{color:var(--muted)}.auth{max-width:480px;margin:55px auto}.field{display:grid;gap:7px;margin:14px 0}
     input,select,textarea{width:100%;background:#10110f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
     textarea{min-height:150px;resize:vertical}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.service{border:1px solid var(--line);border-radius:10px;padding:15px}.service strong{display:block;color:var(--gold);margin-bottom:5px}
     .balance{font-size:30px;color:var(--gold);font-weight:800}.order{border-top:1px solid var(--line);padding:14px 0}.order pre{white-space:pre-wrap;word-break:break-word;background:#10110f;padding:12px;border-radius:8px;max-height:320px;overflow:auto}
     .status{color:var(--gold)}.error{color:#ff9d91}.success{color:#a9d7a2}.hidden{display:none!important}.notice{min-height:28px;margin-top:10px}
-    @media(max-width:700px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:17px}}
+    @media(max-width:700px){.service-specific-fields{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:17px}}
   </style>
 </head>
 <body>
@@ -44,6 +44,7 @@
           <h2>طلب خدمة</h2>
           <form id="order-form">
             <label class="field">الخدمة<select id="service" required></select></label>
+            <div id="service-specific-fields" class="grid service-specific-fields"></div>
             <label class="field">اشرح النتيجة التي تريدها<textarea id="request" maxlength="8000" required placeholder="اكتب التفاصيل، الجمهور، النبرة، واللغة المطلوبة..."></textarea></label>
             <div class="row prompt-tools" aria-label="قوالب سريعة"><span class="muted">ابدأ بقالب:</span><button type="button" class="secondary" data-template="marketing">محتوى تسويقي</button><button type="button" class="secondary" data-template="social">منشور اجتماعي</button><button type="button" class="secondary" data-template="website">فكرة موقع</button></div>
             <button id="submit-order" type="submit">تنفيذ الطلب</button>
@@ -68,6 +69,43 @@
       el("workspace").classList.toggle("hidden", !yes);
       el("signout").classList.toggle("hidden", !yes);
     };
+    const serviceInputDefinitions = {
+      content: [
+        { key: "audience", label: "الجمهور المستهدف", placeholder: "مثال: أصحاب المتاجر الصغيرة" },
+        { key: "platform", label: "القناة أو المنصة", placeholder: "مثال: إنستغرام أو بريد إلكتروني" },
+        { key: "tone", label: "النبرة", placeholder: "مثال: ودودة ومهنية" }
+      ],
+      design_brief: [
+        { key: "brand", label: "اسم العلامة أو المشروع", placeholder: "اكتب الاسم أو الفكرة" },
+        { key: "audience", label: "الجمهور المستهدف", placeholder: "من سيشاهد التصميم؟" },
+        { key: "style", label: "الأسلوب البصري", placeholder: "مثال: هادئ، فاخر، مرح" },
+        { key: "placement", label: "مكان الاستخدام", placeholder: "مثال: منشور اجتماعي أو واجهة متجر" }
+      ],
+      website_plan: [
+        { key: "business", label: "نوع النشاط", placeholder: "مثال: عيادة أو متجر إلكتروني" },
+        { key: "audience", label: "الجمهور المستهدف", placeholder: "من هم الزوار؟" },
+        { key: "goal", label: "الهدف الأساسي", placeholder: "مثال: حجز موعد أو طلب عرض" },
+        { key: "pages", label: "صفحات مطلوبة", placeholder: "مثال: الرئيسية، الخدمات، تواصل" }
+      ]
+    };
+    function renderServiceFields() {
+      const host = el("service-specific-fields");
+      if (!host) return;
+      host.replaceChildren();
+      const selected = services.find((item) => item.id === el("service").value);
+      for (const field of serviceInputDefinitions[selected?.service_key] || []) {
+        const label = document.createElement("label");
+        label.className = "field";
+        label.textContent = field.label;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 180;
+        input.placeholder = field.placeholder;
+        input.dataset.serviceContext = field.key;
+        label.append(input);
+        host.append(label);
+      }
+    }
     function safeError(error) {
       const text = String(error?.message || error || "");
       if (text.includes("insufficient_points")) return "رصيد النقاط غير كافٍ لهذا الطلب.";
@@ -102,6 +140,8 @@
         card.append(title, desc);
         el("services").append(card);
       }
+      el("service").onchange = renderServiceFields;
+      renderServiceFields();
       const search = el("service-search");
       search.oninput = () => {
         const term = search.value.trim().toLocaleLowerCase();
@@ -189,9 +229,11 @@
       message(el("order-note"), "جارٍ إنشاء الطلب وتنفيذه…");
       try {
         const key = crypto.randomUUID();
+        const selectedService = services.find((item) => item.id === serviceId);
+        const context = Object.fromEntries([...document.querySelectorAll("[data-service-context]")].map((input) => [input.dataset.serviceContext, input.value.trim()]).filter(([, value]) => value));
         const { data, error } = await supabase.rpc("submit_service_order", {
           p_service_id: serviceId,
-          p_input: { request: requestText, language: "ar" },
+          p_input: { request: requestText, language: "ar", service_key: selectedService?.service_key, context },
           p_idempotency_key: key,
         });
         if (error) throw error;
