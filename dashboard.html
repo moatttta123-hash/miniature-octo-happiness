@@ -49,7 +49,14 @@
     return data;
   }
   let cachedLeads = [];
-  function classifyLead(row) {\n    const text = String(row.message || "").toLowerCase();\n    const urgentWords = ["عاجل","بأسرع وقت","فورا","فوراً","اليوم","هذا الأسبوع","هذا الاسبوع","خلال يوم","مستعجل","urgent","asap","today","this week","立即"];\n    const buyingWords = ["السعر","التكلفة","عرض سعر","ميزانية","نريد التعاقد","تعاقد","شراء","نبدأ","ابدأ","quote","pricing","budget","hire","contract","start"];\n    if (urgentWords.some(word => text.includes(word))) return "urgent";\n    if (buyingWords.some(word => text.includes(word))) return "normal";\n    return "normal";\n  }\n  function makeReply(row) {
+  function classifyLead(row) {
+    const text = String(row.message || "").toLowerCase();
+    const urgentWords = ["عاجل","بأسرع وقت","فورا","فوراً","اليوم","هذا الأسبوع","هذا الاسبوع","خلال يوم","مستعجل","urgent","asap","today","this week","立即"];
+    const buyingWords = ["السعر","التكلفة","عرض سعر","ميزانية","نريد التعاقد","تعاقد","شراء","نبدأ","ابدأ","quote","pricing","budget","hire","contract","start"];
+    if (urgentWords.some(word => text.includes(word))) return "urgent";
+    if (buyingWords.some(word => text.includes(word))) return "normal";
+    return "normal";
+  }\n  function makeReply(row) {
     const name = String(row.name || "عميلنا الكريم").trim();
     const message = String(row.message || "").trim();
     const lower = message.toLowerCase();
