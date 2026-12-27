@@ -255,7 +255,7 @@
         status.textContent = order.status;
         box.append(title, status);
         const mediaUrl = order.result_data?.video_url || order.result_data?.video_uri;
-        if (typeof mediaUrl === "string" && /^(https?:\\/\\/|data:video\\/)/i.test(mediaUrl)) {
+        if (typeof mediaUrl === "string" && /^(https?:\/\/|data:video\/)/i.test(mediaUrl)) {
           const video = document.createElement("video");
           video.controls = true;
           video.playsInline = true;
