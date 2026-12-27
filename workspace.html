@@ -191,6 +191,27 @@
           box.append(copy);
         }
         if (order.error_message) { const err = document.createElement("p"); err.className = "error"; err.textContent = "تعذر التنفيذ: " + order.error_message; box.append(err); }
+        if (order.status === "queued") {
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "secondary";
+          retry.textContent = "تشغيل الطلب";
+          retry.addEventListener("click", async () => {
+            retry.disabled = true;
+            retry.textContent = "جارٍ التشغيل…";
+            try {
+              const { error: runError } = await supabase.functions.invoke("execute-service-order", { body: { orderId: order.id } });
+              await loadWorkspace();
+              if (runError) message(el("order-note"), "تعذر تشغيل الطلب. أعد المحاولة بعد قليل. " + safeError(runError), "error");
+              else message(el("order-note"), "تمت إعادة تشغيل الطلب.", "success");
+            } catch (runError) {
+              retry.disabled = false;
+              retry.textContent = "إعادة المحاولة";
+              message(el("order-note"), "تعذر تشغيل الطلب. " + safeError(runError), "error");
+            }
+          });
+          box.append(retry);
+        }
         host.append(box);
       }
     }
