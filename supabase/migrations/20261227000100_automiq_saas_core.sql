@@ -139,6 +139,7 @@ begin
 end; $$;
 revoke all on function public.submit_service_job(text,jsonb,text) from public;
 grant execute on function public.submit_service_job(text,jsonb,text) to authenticated;
+grant execute on function public.submit_service_job(text,jsonb,text) to service_role;
 
 create or replace function public.refund_failed_service_job(p_job_id uuid,p_reason text default 'execution_failed')
 returns void language plpgsql security definer set search_path=public as $$
@@ -153,3 +154,4 @@ begin
  values(v_job.user_id,v_job.credits_charged,v_balance,'job_refund',p_job_id::text,p_reason);
 end; $$;
 revoke all on function public.refund_failed_service_job(uuid,text) from public;
+grant execute on function public.refund_failed_service_job(uuid,text) to service_role;
